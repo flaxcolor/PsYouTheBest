@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wishing on you</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(10px, 2.5vh, 30px);
+    padding: 16px;
+    background: linear-gradient(180deg, #d1ecff, #b3eafc);
+    font-family: sans-serif;
+    overflow: hidden;
+  }
+
+  #scene {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(8px, 2vh, 24px);
+  }
+
+  /* ===== หน่วยกลาง ===== */
+  .cake {
+    --u: calc(min(85vw, 52vh, 560px) / 320);
+    position: relative;
+    width:  calc(320 * var(--u));
+    height: calc(380 * var(--u));
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cake.lit:not(.out) { cursor: pointer; }
+
+  /* ===== จาน ===== */
+  .plate {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    margin: auto;
+    width:  calc(300 * var(--u));
+    height: calc(24 * var(--u));
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 calc(8 * var(--u)) calc(15 * var(--u)) rgba(0,0,0,.15);
+    animation: plateIn .5s ease-out both;
+  }
+
+  /* ===== ชั้นเค้ก ===== */
+  .layer {
+    position: absolute;
+    left: 0; right: 0;
+    margin: auto;
+    border-radius: calc(14 * var(--u));
+    transform-origin: bottom center;
+    animation: drop 1s ease-in both;
+    box-shadow: inset 0 calc(-10 * var(--u)) 0 rgba(0,0,0,.08);
+  }
+  .layer::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: calc(20 * var(--u));
+    background: #fff4f8;
+    border-radius: calc(14 * var(--u)) calc(14 * var(--u)) 0 0;
+  }
+  .layer::after {
+    content: "";
+    position: absolute;
+    top: calc(18 * var(--u));
+    left: 0; right: 0;
+    height: calc(14 * var(--u));
+    background: radial-gradient(circle at 50% 0,
+      #fff4f8 calc(10 * var(--u)), transparent calc(10.5 * var(--u)));
+    background-size: calc(20 * var(--u)) 100%;
+    background-repeat: repeat-x;
+  }
+  .layer-1 { bottom: calc(12 * var(--u));  width: calc(260 * var(--u)); height: calc(85 * var(--u)); background: #aed581; animation-delay: .4s; }
+  .layer-2 { bottom: calc(97 * var(--u));  width: calc(205 * var(--u)); height: calc(75 * var(--u)); background: #aed581; animation-delay: 1.3s; }
+  .layer-3 { bottom: calc(172 * var(--u)); width: calc(150 * var(--u)); height: calc(65 * var(--u)); background: #aed581; animation-delay: 2.2s; }
+
+  /* ===== เทียน ===== */
+  .candle {
+    position: absolute;
+    bottom: calc(237 * var(--u));
+    left: 0; right: 0;
+    margin: auto;
+    width:  calc(16 * var(--u));
+    height: calc(55 * var(--u));
+    border-radius: calc(4 * var(--u));
+    background: repeating-linear-gradient(45deg,
+      #fff 0 calc(8 * var(--u)), #2A4B2A calc(8 * var(--u)) calc(16 * var(--u)));
+    transform-origin: bottom center;
+    animation: drop .9s ease-in both;
+    animation-delay: 3.1s;
+  }
+
+  /* ไส้เทียน */
+  .candle::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    width: calc(2 * var(--u));
+    height: calc(7 * var(--u));
+    margin-left: calc(-1 * var(--u));
+    background: #333;
+    border-radius: 2px;
+  }
+
+  /* ===== เปลวไฟ ===== */
+  .flame-wrap {
+    position: absolute;
+    bottom: calc(100% + 3 * var(--u));
+    left: 50%;
+    width:  calc(16 * var(--u));
+    height: calc(26 * var(--u));
+    transform: translateX(-50%);
+    transform-origin: bottom center;
+    transition: transform .3s ease-in, opacity .3s;
+  }
+
+  .flame {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 70%, #fff59d 20%, #ffb300 60%, #ff6f00);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    box-shadow: 0 0 calc(20 * var(--u)) calc(6 * var(--u)) rgba(255,193,7,.6);
+    transform-origin: bottom center;
+    opacity: 0;
+    animation:
+      flameOn .4s 4s forwards,
+      flicker .15s 4.4s infinite alternate;
+  }
+
+  /* ตอนเทียนดับ: เปลวไฟเอนแล้วหดหายไป */
+  .cake.out .flame-wrap {
+    opacity: 0;
+    transform: translateX(-50%) skewX(-40deg) scale(.2, 0);
+  }
+
+  /* ===== ควัน ===== */
+  .smoke {
+    position: absolute;
+    bottom: calc(100% + 6 * var(--u));
+    left: 50%;
+    width:  calc(10 * var(--u));
+    height: calc(10 * var(--u));
+    border-radius: 50%;
+    background: rgba(150,150,150,.55);
+    filter: blur(calc(2 * var(--u)));
+    opacity: 0;
+    pointer-events: none;
+  }
+  .cake.out .smoke { animation: smoke 2.2s ease-out forwards; }
+  .cake.out .smoke:nth-child(3) { animation-delay: .25s; --x: 1; }
+  .cake.out .smoke:nth-child(4) { animation-delay: .5s;  --x: -1; }
+  .cake.out .smoke:nth-child(5) { animation-delay: .8s;  --x: .5; }
+
+  @keyframes smoke {
+    0%   { opacity: .8; transform: translate(-50%, 0) scale(.6); }
+    100% { opacity: 0;
+           transform: translate(calc(-50% + var(--x, -.5) * 25 * var(--u)), calc(-90 * var(--u))) scale(3); }
+  }
+
+  /* ===== ข้อความ ===== */
+  .title {
+    font-size: clamp(1.2rem, 4.5vw + .4rem, 2.8rem);
+    color: #3f767e;
+    font-weight: bold;
+    text-align: center;
+    animation: popText .6s 4.3s both;
+  }
+  .title.done { animation: popText .6s both; }
+
+  .hint {
+    font-size: clamp(.85rem, 2.4vw, 1.1rem);
+    color: #1c0e88;
+  }
+  .cake.out ~ .hint { visibility: hidden; }
+
+  button {
+    padding: clamp(8px, 1.5vh, 14px) clamp(18px, 4vw, 32px);
+    border: none;
+    border-radius: 999px;
+    background: #3965a0;
+    color: #fff;
+    font-size: clamp(.9rem, 2.5vw, 1.2rem);
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+  }
+  button:hover  { background: #1b44d8; }
+  button:active { transform: scale(.95); }
+
+  /* ===== กระดาษสี ===== */
+  .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .confetti i {
+    position: absolute;
+    top: -20px;
+    left: var(--x);
+    width: 8px; height: 14px;
+    background: var(--c);
+    animation: fall var(--dur) var(--d) linear forwards;
+  }
+  @keyframes fall { to { transform: translateY(110vh) rotate(var(--r)); } }
+
+  /* ===== KEYFRAMES ===== */
+  @keyframes drop {
+    0%   { transform: translateY(-110vh); opacity: 0; }
+    10%  { opacity: 1; }
+    55%  { transform: translateY(0) scale(1, 1); }
+    65%  { transform: translateY(0) scale(1.1, .8); }
+    78%  { transform: translateY(-20%) scale(.96, 1.05); }
+    90%  { transform: translateY(0) scale(1.03, .97); }
+    100% { transform: translateY(0) scale(1, 1); opacity: 1; }
+  }
+  @keyframes plateIn { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+  @keyframes flameOn { to { opacity: 1; } }
+  @keyframes flicker {
+    from { transform: scale(1, 1) rotate(-3deg); }
+    to   { transform: scale(.9, 1.12) rotate(3deg); }
+  }
+  @keyframes popText {
+    0%   { transform: scale(0);   opacity: 0; }
+    70%  { transform: scale(1.2); opacity: 1; }
+    100% { transform: scale(1);   opacity: 1; }
+  }
+  @keyframes fadeIn { to { opacity: 1; } }
+  @keyframes pulse  { 50% { transform: scale(1.08); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; }
+  }
+</style>
+</head>
+<body>
+
+  <div id="scene">
+    <div class="cake">
+      <div class="plate"></div>
+      <div class="layer layer-1"></div>
+      <div class="layer layer-2"></div>
+      <div class="layer layer-3"></div>
+      <div class="candle">
+        <div class="flame-wrap"><div class="flame"></div></div>
+        <span class="smoke"></span>
+        <span class="smoke"></span>
+        <span class="smoke"></span>
+        <span class="smoke"></span>
+      </div>
+    </div>
+    <p class="hint">Click to blow</p>
+    <p class="title">Pray for your wish</p>
+  </div>
+
+  <audio id="music" src="./audio/una-birthday.mp3" preload="auto"></audio>
+
+  <button id="replayBtn">↺ เล่นอีกครั้ง</button>
+
+<script>
+  const template = document.getElementById('scene').cloneNode(true);
+  const music = document.getElementById('music');
+
+  let audioCtx = null;      // ใช้กับเพลงสังเคราะห์
+  let synthNodes = [];      // เก็บโน้ตที่กำลังเล่น เพื่อสั่งหยุดได้
+
+  function playMusic() {
+    music.currentTime = 0;
+    // ลองเล่นไฟล์ mp3 ก่อน ถ้าไม่มีไฟล์หรือเล่นไม่ได้ ให้เล่นเพลงสังเคราะห์แทน
+    music.play().catch(() => playSynthSong());
+  }
+
+  function stopMusic() {
+    // หยุดไฟล์เพลงและย้อนกลับไปต้นเพลง
+    music.pause();
+    music.currentTime = 0;
+
+    // หยุดเพลงสังเคราะห์
+    synthNodes.forEach(osc => { try { osc.stop(); } catch (e) {} });
+    synthNodes = [];
+  }
+
+  /* ----- เพลง Happy Birthday สังเคราะห์ (ใช้เมื่อไม่มีไฟล์ mp3) ----- */
+  function playSynthSong() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = audioCtx || new AC();
+    audioCtx.resume();
+  }
+  // เมื่อเปลวไฟติดเสร็จ → ให้คลิกได้
+  document.addEventListener('animationend', e => {
+    if (e.animationName === 'flameOn') {
+      document.querySelector('.cake').classList.add('lit');
+    }
+  });
+
+  // คลิกที่เค้กเพื่อดับเทียน
+  document.addEventListener('click', e => {
+    const cake = e.target.closest('.cake');
+    if (!cake || !cake.classList.contains('lit') || cake.classList.contains('out')) return;
+
+    cake.classList.add('out');
+
+    const title = document.querySelector('.title');
+    title.textContent = 'Happy Birthday to you';
+    title.classList.add('done');
+
+    confetti();
+    playMusic();
+  });
+
+  // กระดาษสี
+  function confetti() {
+    const box = document.createElement('div');
+    box.className = 'confetti';
+    const colors = ['#ec407a', '#ffb300', '#42a5f5', '#66bb6a', '#ab47bc', '#ff7043'];
+
+    for (let i = 0; i < 90; i++) {
+      const p = document.createElement('i');
+      p.style.setProperty('--x', Math.random() * 100 + 'vw');
+      p.style.setProperty('--c', colors[i % colors.length]);
+      p.style.setProperty('--d', Math.random() * 0.8 + 's');
+      p.style.setProperty('--dur', 2 + Math.random() * 2 + 's');
+      p.style.setProperty('--r', (Math.random() * 1440 - 720) + 'deg');
+      box.appendChild(p);
+    }
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), 5000);
+  }
+
+  // เล่นใหม่
+  document.getElementById('replayBtn').addEventListener('click', () => {
+    document.getElementById('scene').replaceWith(template.cloneNode(true));
+    document.querySelectorAll('.confetti').forEach(c => c.remove());
+  });
+
+    
+</script>
+<a href="index.html">back</a>
+</body>
+</html>
