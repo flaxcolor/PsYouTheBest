@@ -23,7 +23,13 @@ body{
     font-family: "Open Sans", sans-serif;
 }
 
-#chii{
+#momon{
+    background-image: url('./photo/momon.PNG');
+    background-size:cover ;
+    border: none;
+    background-color: transparent;
+    cursor: pointer;
+    aspect-ratio: 791/730;
     width: 20%;
     height: auto;
     position: absolute;
@@ -32,9 +38,34 @@ body{
 }
 
 #hachi{
+    background-image: url('./photo/hachi.PNG');
+    background-size:cover ;
+    background-color: transparent;
+    cursor: pointer;
+    border: none;
+    aspect-ratio: 754/735;
     width: 20%;
     height: auto;
     position: absolute;
     bottom: 2%;
-    right: 5%;
+    right: 3%;
+}
+
+@media (max-width: 768px) {
+    #momon{
+        width: 30%;
+        height: auto;
+        position: absolute;
+        bottom: 2%;
+        left: 3%;
+}
+
+    #hachi{
+        width: 30%;
+        height: auto;
+        position: absolute;
+        bottom: 2%;
+        right: 3%;
+    }
+
 }

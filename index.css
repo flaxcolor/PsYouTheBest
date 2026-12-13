@@ -38,7 +38,52 @@
   width: 100vw;
   height: 100vh; 
   overflow: hidden;
-  padding-top: 5%;        
+  padding-top: 15%;        
+}
+
+#una-eating{
+    background-image: url('./photo/una_eating.PNG');
+    background-size:cover ;
+    background-color: transparent;
+    width: 7%;
+    aspect-ratio: 490/677;
+    position: absolute;
+    cursor: pointer;
+    border: none;
+    right:17%;
+    top: 57%
+}
+
+@media (max-width: 768px) {
+  .center-box {
+    flex-direction: column;
+    gap: 15px;
+    padding-top: 50%;
+    padding-bottom: 10%;              
+  }
+
+  .button {
+    display: inline-flex;
+    width: 27%;
+    margin:7% 0 7% 0;
+    cursor: pointer;
+    background: transparent;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    #una-eating{
+    background-image: url('./photo/una_eating.PNG');
+    background-size:cover ;
+    background-color: transparent;
+    width: 10%;
+    aspect-ratio: 490/677;
+    cursor: pointer;
+    border: none;
+    position: absolute;
+    top:auto;
+    bottom:7%;
+    right:25%
+}
 }
 
 .header-box {
@@ -63,16 +108,5 @@
     color: rgb(41, 69, 151);
 }
 
-#una-eating{
-    background-image: url('./photo/una_eating.PNG');
-    background-size:cover ;
-    background-color: transparent;
-    width: 7%;
-    aspect-ratio: 490/677;
-    position: absolute;
-    cursor: pointer;
-    border: none;
-    right:17%;
-    top: 51%
-}
+
 

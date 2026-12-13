@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Wishing on you</title>
     <link rel="stylesheet" href="yourwish.css">
+    <script src="script.js"></script>
 </head>
 <body>
     <audio id="bg-music" src="./audio/Behind The Clouds.mp3" autoplay loop preload="auto" ></audio>
@@ -18,8 +19,8 @@
         </div>
         <a href="index.html">back</a>
     </div>
-    <img id="chii" src="./photo/chiikawa.PNG"/>
-    <img id="hachi" src="./photo/hachi.PNG"/>
+    <button type="button" id="hachi" onclick="playSound('./audio/hachi.mp3')"></button>
+    <button type="button" id="momon" onclick="playSound('./audio/momon.mp3')"></button>
     
     
 </body>
